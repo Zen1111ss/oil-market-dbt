@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: stg_newsdata_oil_events
+    description: "Cleaned staging model for oil-related news events from NewsData.io."
+    columns:
+      - name: article_id
+        description: "Unique identifier for the news article."
+        tests:
+          - not_null
+      - name: title
+        description: "Headline/title of the news article."
+      - name: pub_date
+        description: "Publication timestamp of the article."
+
+  - name: stg_alpha_vantage_oil_prices
+    description: "Cleaned daily crude oil price data from Alpha Vantage."
+    columns:
+      - name: commodity
+        description: "Oil commodity type such as WTI or BRENT."
+      - name: price_date
+        description: "Date of the oil price observation."
+      - name: price
+        description: "Observed oil price."
+        tests:
+          - not_null
+
+  - name: stg_fred_indicators
+    description: "Cleaned economic and oil indicator data from FRED."
+    columns:
+      - name: series_id
+        description: "FRED series ID such as DCOILWTICO, DCOILBRENTEU, or FEDFUNDS."
+      - name: observation_date
+        description: "Date of the FRED observation."
+      - name: value
+        description: "Numeric value of the economic indicator."
+        tests:
+          - not_null
+
+  - name: stg_stock_prices
+    description: "Cleaned real-time stock trade data from Finnhub processed by PySpark."
+    columns:
+      - name: symbol
+        description: "Stock ticker symbol such as XOM, CVX, BP, SHEL, or TTE."
+        tests:
+          - not_null
+      - name: trade_price
+        description: "Trade price from Finnhub WebSocket data."
+        tests:
+          - not_null
+      - name: trade_timestamp
+        description: "Timestamp of the stock trade."
+
+  - name: mart_event_impact_analysis
+    description: "Analytics mart measuring oil price changes before and after oil-related news events."
+    columns:
+      - name: article_id
+        description: "News article identifier."
+      - name: event_date
+        description: "Date of the oil-related news event."
+      - name: commodity
+        description: "Oil commodity being analyzed."
+      - name: pct_change_1_day
+        description: "Percentage oil price change one day after the event."
+      - name: pct_change_3_days
+        description: "Percentage oil price change three days after the event."
+      - name: pct_change_7_days
+        description: "Percentage oil price change seven days after the event."
+
+  - name: mart_stock_reaction_analysis
+    description: "Analytics mart identifying stock price movements and anomalies for energy companies."
+    columns:
+      - name: symbol
+        description: "Energy stock ticker symbol."
+      - name: trade_date
+        description: "Trading date."
+      - name: avg_trade_price
+        description: "Average stock trade price for the day."
+      - name: price_anomaly_value
+        description: "Difference between current average price and previous 3-day average."
+      - name: is_price_anomaly
+        description: "Boolean flag showing whether the stock price movement is anomalous."
